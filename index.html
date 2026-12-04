@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Acceso | Laboratorio de Seguridad</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#1c1e21}
@@ -18,60 +19,188 @@ main{max-width:1050px;margin:85px auto;padding:20px;display:grid;grid-template-c
 input{width:100%;padding:16px;margin:6px 0;border:1px solid #dddfe2;border-radius:7px;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:7px;background:#2875d0;color:white;font-size:18px;font-weight:bold;cursor:pointer;margin-top:12px}
 button:hover{background:#1e5da9}
-.recovery{text-align:center;margin:17px 0;color:#2875d0;font-size:14px}
+.recovery{display:block;background:none;color:#2875d0;font-size:14px;text-align:center;margin:17px auto;border:0;padding:0;cursor:pointer}
 hr{border:0;border-top:1px solid #ddd;margin:18px 0}
 .disclosure{font-size:12px;color:#65676b;text-align:center;line-height:1.5}
 #reveal{display:none;margin-top:20px;padding:17px;background:#e8f5ed;border-radius:8px;color:#175b32}
 footer{text-align:center;color:#777;font-size:12px;padding:20px}
-@media(max-width:750px){main{grid-template-columns:1fr;gap:25px;margin:25px auto}.intro{text-align:center}.intro h1{font-size:34px}.intro p{font-size:18px}.login{max-width:420px;width:100%;margin:auto}}
+@media(max-width:750px){
+ main{grid-template-columns:1fr;gap:25px;margin:25px auto}
+ .intro{text-align:center}
+ .intro h1{font-size:34px}
+ .intro p{font-size:18px}
+ .login{max-width:420px;width:100%;margin:auto}
+}
 </style>
 </head>
+
 <body>
-<header><div class="brand">SocialConnect</div></header>
+
+<header>
+  <div class="brand">SocialConnect</div>
+</header>
 
 <main>
+
 <section class="intro">
-<h1>Conecta con las personas que te importan.</h1>
-<p>Accede a tu espacio de demostración y descubre cómo proteger tu identidad digital.</p>
+  <h1>Conecta con las personas que te importan.</h1>
+  <p>Accede a tu espacio de demostración y descubre cómo proteger tu identidad digital.</p>
 </section>
 
 <section class="login">
-<h2>Acceso de demostración</h2>
 
-<form id="demoForm">
-<input type="text" placeholder="Usuario ficticio" autocomplete="off" required>
-<input type="password" placeholder="Contraseña ficticia" autocomplete="new-password" required>
-<button type="submit">Continuar</button>
-</form>
+  <h2>Acceso de demostración</h2>
 
-<div class="recovery">¿Problemas para acceder?</div>
-<hr>
-<p class="disclosure">
-Entorno de práctica de ciberseguridad.<br>
-Utiliza exclusivamente datos inventados. El contenido de los campos no se lee, transmite ni almacena.
-</p>
+  <form id="demoForm">
+    <input
+      type="text"
+      placeholder="Usuario ficticio"
+      autocomplete="off"
+      required
+    >
 
-<div id="reveal">
-<strong>¡Has completado la simulación!</strong>
-<p>Acabas de experimentar un escenario educativo de phishing.</p>
-<p>En una página fraudulenta real, tus credenciales podrían quedar expuestas. Comprueba siempre el dominio antes de iniciar sesión.</p>
-</div>
+    <input
+      type="password"
+      placeholder="Contraseña ficticia"
+      autocomplete="new-password"
+      required
+    >
+
+    <button type="submit">Continuar</button>
+  </form>
+
+  <button type="button" class="recovery" id="recoveryBtn">
+    ¿Problemas para acceder?
+  </button>
+
+  <hr>
+
+  <p class="disclosure">
+    Entorno de práctica de ciberseguridad.<br>
+    Utiliza exclusivamente datos inventados.
+    El contenido de los campos no se lee, transmite ni almacena.
+  </p>
+
+  <div id="reveal">
+    <strong>¡Has completado la simulación!</strong>
+    <p>Acabas de experimentar un escenario educativo de phishing.</p>
+    <p>
+      En una página fraudulenta real, tus credenciales podrían quedar
+      expuestas. Comprueba siempre el dominio antes de iniciar sesión.
+    </p>
+  </div>
+
 </section>
 </main>
 
-<footer>Laboratorio educativo de ingeniería social · Entorno ficticio</footer>
+<footer>
+  Laboratorio educativo de ingeniería social · Entorno ficticio
+</footer>
 
 <script>
-document.getElementById("demoForm").addEventListener("submit",function(event){
- event.preventDefault();
+// ==========================================
+// CONEXIÓN CON SUPABASE
+// ==========================================
 
- // No se leen ni almacenan los valores de los campos.
- document.getElementById("reveal").style.display="block";
- document.getElementById("demoForm").style.display="none";
+const SUPABASE_URL =
+  "https://opukxelqrezqmmkusgyz.supabase.co";
 
- // Evento de demostración sin datos personales.
- console.info("[SIMULACIÓN] Formulario de prueba completado.");
-});
+const SUPABASE_KEY =
+  "sb_publishable_oBvEbH1ndAU86lj0Ig5DGw_D3L4fDLw";
+
+// Código anónimo para identificar esta sesión.
+// No contiene nombre, correo ni datos personales.
+let participante = sessionStorage.getItem("secops_participante");
+
+if (!participante) {
+  participante = "AULA-" + crypto.randomUUID();
+  sessionStorage.setItem("secops_participante", participante);
+}
+
+// Enviar exclusivamente eventos permitidos.
+// Nunca se leen los campos del formulario.
+async function enviarEvento(tipoEvento) {
+  const eventosPermitidos = [
+    "pagina_abierta",
+    "boton_recuperacion",
+    "simulacion_completada"
+  ];
+
+  if (!eventosPermitidos.includes(tipoEvento)) {
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(
+      SUPABASE_URL + "/rest/v1/eventos_aula",
+      {
+        method: "POST",
+        credentials: "omit",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          participante: participante,
+          evento: tipoEvento
+        })
+      }
+    );
+
+    if (!respuesta.ok) {
+      console.error(
+        "[SECOPS] No se pudo registrar el evento:",
+        respuesta.status
+      );
+    } else {
+      console.info("[SECOPS] Evento registrado:", tipoEvento);
+    }
+
+  } catch (error) {
+    console.error("[SECOPS] Error de conexión:", error);
+  }
+}
+
+// ==========================================
+// EVENTO 1: APERTURA DE LA PÁGINA
+// ==========================================
+
+enviarEvento("pagina_abierta");
+
+// ==========================================
+// EVENTO 2: CLIC EN RECUPERACIÓN
+// ==========================================
+
+document
+  .getElementById("recoveryBtn")
+  .addEventListener("click", function() {
+    enviarEvento("boton_recuperacion");
+  });
+
+// ==========================================
+// EVENTO 3: SIMULACIÓN COMPLETADA
+// ==========================================
+
+document
+  .getElementById("demoForm")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    // No leer los valores de los campos.
+    // No guardar contraseñas ni nombres de usuario.
+
+    document.getElementById("reveal").style.display = "block";
+    document.getElementById("demoForm").style.display = "none";
+
+    enviarEvento("simulacion_completada");
+
+    console.info("[SIMULACIÓN] Actividad completada.");
+  });
+
 </script>
+
 </body>
 </html>
