@@ -2,418 +2,167 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f0f2f5">
-
-  <title>SocialConnect | Laboratorio educativo</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #f0f2f5;
-      font-family: Arial, sans-serif;
-      color: #1c1e21;
-    }
-
-    header {
-      background: #fff;
-      padding: 17px 8%;
-      box-shadow: 0 1px 3px #0002;
-    }
-
-    .brand {
-      font-size: 30px;
-      font-weight: 800;
-      color: #2468bd;
-      letter-spacing: -1px;
-    }
-
-    main {
-      max-width: 1050px;
-      margin: 85px auto;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 1fr 390px;
-      gap: 65px;
-      align-items: center;
-    }
-
-    .intro h1 {
-      font-size: 43px;
-      color: #2867b2;
-      margin: 0 0 15px;
-    }
-
-    .intro p {
-      font-size: 21px;
-      line-height: 1.5;
-      color: #4b4f56;
-    }
-
-    .login {
-      background: #fff;
-      padding: 22px;
-      border-radius: 12px;
-      box-shadow: 0 4px 18px #0002;
-    }
-
-    .login h2 {
-      text-align: center;
-      margin: 3px 0 20px;
-      font-size: 22px;
-    }
-
-    input {
-      width: 100%;
-      padding: 16px;
-      margin: 6px 0;
-      border: 1px solid #dddfe2;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      border: 0;
-      border-radius: 7px;
-      background: #2875d0;
-      color: white;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-
-    button:hover {
-      background: #1e5da9;
-    }
-
-    .recovery {
-      display: block;
-      background: none;
-      color: #2875d0;
-      font-size: 14px;
-      text-align: center;
-      margin: 17px auto;
-      border: 0;
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .recovery:hover {
-      background: none;
-      text-decoration: underline;
-    }
-
-    hr {
-      border: 0;
-      border-top: 1px solid #ddd;
-      margin: 18px 0;
-    }
-
-    .disclosure {
-      font-size: 12px;
-      color: #65676b;
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    #reveal {
-      display: none;
-      margin-top: 20px;
-      padding: 17px;
-      background: #e8f5ed;
-      border-radius: 8px;
-      color: #175b32;
-      line-height: 1.5;
-    }
-
-    #status {
-      min-height: 18px;
-      font-size: 12px;
-      color: #65676b;
-      text-align: center;
-    }
-
-    footer {
-      text-align: center;
-      color: #777;
-      font-size: 12px;
-      padding: 20px;
-    }
-
-    @media (max-width: 750px) {
-      main {
-        grid-template-columns: 1fr;
-        gap: 25px;
-        margin: 25px auto;
-      }
-
-      .intro {
-        text-align: center;
-      }
-
-      .intro h1 {
-        font-size: 34px;
-      }
-
-      .intro p {
-        font-size: 18px;
-      }
-
-      .login {
-        max-width: 420px;
-        width: 100%;
-        margin: auto;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SocialConnect | Laboratorio educativo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#1c1e21}
+header{background:white;padding:17px 8%;box-shadow:0 1px 3px #0002}
+.brand{font-size:30px;font-weight:800;color:#2468bd}
+main{max-width:1050px;margin:85px auto;padding:20px;display:grid;grid-template-columns:1fr 390px;gap:65px;align-items:center}
+.intro h1{font-size:43px;color:#2867b2;margin:0 0 15px}
+.intro p{font-size:21px;line-height:1.5;color:#4b4f56}
+.login{background:white;padding:22px;border-radius:12px;box-shadow:0 4px 18px #0002}
+.login h2{text-align:center;margin:3px 0 20px;font-size:22px}
+input{width:100%;padding:16px;margin:6px 0;border:1px solid #dddfe2;border-radius:7px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:7px;background:#2875d0;color:white;font-size:18px;font-weight:bold;cursor:pointer;margin-top:12px}
+.recovery{background:none;color:#2875d0;font-size:14px;margin:17px auto;border:0;cursor:pointer;display:block}
+hr{border:0;border-top:1px solid #ddd;margin:18px 0}
+.disclosure{font-size:12px;color:#65676b;text-align:center;line-height:1.5}
+#reveal{display:none;margin-top:20px;padding:17px;background:#e8f5ed;border-radius:8px;color:#175b32;line-height:1.5}
+#status{font-size:12px;text-align:center;color:#65676b}
+footer{text-align:center;color:#777;font-size:12px;padding:20px}
+@media(max-width:750px){
+main{grid-template-columns:1fr;gap:25px;margin:25px auto}
+.intro{text-align:center}
+.intro h1{font-size:34px}
+.intro p{font-size:18px}
+.login{max-width:420px;width:100%;margin:auto}
+}
+</style>
 </head>
-
 <body>
 
-  <header>
-    <div class="brand">SocialConnect</div>
-  </header>
+<header><div class="brand">SocialConnect</div></header>
 
-  <main>
+<main>
+<section class="intro">
+<h1>Conecta con las personas que te importan.</h1>
+<p>Accede a tu espacio de demostración y descubre cómo proteger tu identidad digital.</p>
+</section>
 
-    <section class="intro">
-      <h1>Conecta con las personas que te importan.</h1>
-      <p>
-        Accede a tu espacio de demostración y descubre
-        cómo proteger tu identidad digital.
-      </p>
-    </section>
+<section class="login">
+<h2>Acceso de demostración</h2>
 
-    <section class="login">
+<form id="demoForm">
+<input id="demoUser" type="text"
+placeholder="Usuario ficticio" autocomplete="off" required>
 
-      <h2>Acceso de demostración</h2>
+<input id="demoPassword" type="password"
+placeholder="Contraseña ficticia" autocomplete="new-password" required>
 
-      <form id="demoForm">
+<button type="submit">Continuar</button>
+</form>
 
-        <input
-          type="text"
-          placeholder="Usuario ficticio"
-          autocomplete="off"
-          required
-        >
+<button type="button" class="recovery" id="recoveryBtn">
+¿Problemas para acceder?
+</button>
 
-        <input
-          type="password"
-          placeholder="Contraseña ficticia"
-          autocomplete="new-password"
-          required
-        >
+<hr>
 
-        <button type="submit">Continuar</button>
+<p class="disclosure">
+Laboratorio educativo de ciberseguridad.<br>
+Utiliza exclusivamente datos inventados.
+La contraseña no se transmite ni se almacena.
+</p>
 
-      </form>
+<p id="status" aria-live="polite"></p>
 
-      <button
-        type="button"
-        class="recovery"
-        id="recoveryBtn"
-      >
-        ¿Problemas para acceder?
-      </button>
+<div id="reveal">
+<strong>¡Has completado la simulación!</strong>
+<p>Acabas de experimentar un escenario educativo de phishing.</p>
+<p>En una página fraudulenta real, tus credenciales podrían quedar expuestas. Comprueba siempre el dominio.</p>
+</div>
+</section>
+</main>
 
-      <hr>
+<footer>Laboratorio educativo de ingeniería social · Entorno ficticio</footer>
 
-      <p class="disclosure">
-        Simulación educativa de ciberseguridad.
-        Utiliza exclusivamente datos inventados.
-        El contenido de los campos no se lee,
-        transmite ni almacena.
-      </p>
+<script>
+const SUPABASE_URL =
+"https://opukxelqrezqmmkusgyz.supabase.co";
 
-      <p id="status" aria-live="polite"></p>
+const SUPABASE_KEY =
+"sb_publishable_oBvEbH1ndAU86lj0Ig5DGw_D3L4fDLw";
 
-      <div id="reveal">
-        <strong>¡Has completado la simulación!</strong>
+let participante = sessionStorage.getItem("secops_participante");
 
-        <p>
-          Acabas de experimentar un escenario educativo
-          relacionado con el phishing.
-        </p>
+if(!participante){
+  participante = "AULA-" + crypto.randomUUID();
+  sessionStorage.setItem("secops_participante",participante);
+}
 
-        <p>
-          Una página fraudulenta podría intentar robar
-          tus credenciales. Comprueba siempre el dominio
-          antes de iniciar sesión.
-        </p>
-      </div>
+const eventosPermitidos = [
+"pagina_abierta",
+"boton_recuperacion",
+"simulacion_completada"
+];
 
-    </section>
+async function enviarEvento(tipoEvento){
+  if(!eventosPermitidos.includes(tipoEvento)) return false;
 
-  </main>
-
-  <footer>
-    Laboratorio educativo de ingeniería social · Entorno ficticio
-  </footer>
-
-  <script>
-    // ==========================================
-    // CONFIGURACIÓN DE SUPABASE
-    // ==========================================
-
-    const SUPABASE_URL =
-      "https://opukxelqrezqmmkusgyz.supabase.co";
-
-    const SUPABASE_KEY =
-      "sb_publishable_oBvEbH1ndAU86lj0Ig5DGw_D3L4fDLw";
-
-    const TABLA = "eventos_aula";
-
-    // ==========================================
-    // IDENTIFICADOR ANÓNIMO DE PARTICIPANTE
-    // ==========================================
-
-    let participante;
-
-    try {
-      participante = sessionStorage.getItem(
-        "secops_participante"
-      );
-
-      if (!participante) {
-        participante = "AULA-" + crypto.randomUUID();
-
-        sessionStorage.setItem(
-          "secops_participante",
-          participante
-        );
+  try{
+    const respuesta = await fetch(
+      SUPABASE_URL + "/rest/v1/eventos_aula",
+      {
+        method:"POST",
+        credentials:"omit",
+        headers:{
+          "Content-Type":"application/json",
+          "apikey":SUPABASE_KEY,
+          "Prefer":"return=minimal"
+        },
+        body:JSON.stringify({
+          participante:participante,
+          evento:tipoEvento
+        })
       }
-    } catch (error) {
-      participante =
-        "AULA-" + crypto.randomUUID();
+    );
+
+    if(!respuesta.ok){
+      console.error("[SECOPS]",respuesta.status,
+      await respuesta.text());
+      return false;
     }
 
-    // ==========================================
-    // REGISTRO DE EVENTOS EDUCATIVOS
-    // ==========================================
+    console.info("[SECOPS] Evento registrado:",tipoEvento);
+    return true;
 
-    const eventosPermitidos = [
-      "pagina_abierta",
-      "boton_recuperacion",
-      "simulacion_completada"
-    ];
+  }catch(error){
+    console.error("[SECOPS] Error:",error);
+    return false;
+  }
+}
 
-    async function enviarEvento(tipoEvento) {
+enviarEvento("pagina_abierta");
 
-      if (!eventosPermitidos.includes(tipoEvento)) {
-        console.warn("[SECOPS] Evento no permitido.");
-        return false;
-      }
+document.getElementById("recoveryBtn")
+.addEventListener("click",()=>{
+  enviarEvento("boton_recuperacion");
+});
 
-      const datos = {
-        participante: participante,
-        evento: tipoEvento
-      };
+document.getElementById("demoForm")
+.addEventListener("submit",(event)=>{
+  event.preventDefault();
 
-      try {
+  const usuario = document.getElementById("demoUser").value;
+  const longitud = document.getElementById("demoPassword").value.length;
 
-        const respuesta = await fetch(
-          `${SUPABASE_URL}/rest/v1/${TABLA}`,
-          {
-            method: "POST",
+  // La contraseña no se transmite ni se almacena.
+  // Solo se muestra su longitud y un indicador visual.
 
-            credentials: "omit",
+  document.getElementById("reveal").style.display="block";
+  document.getElementById("demoForm").style.display="none";
+  document.getElementById("recoveryBtn").style.display="none";
 
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_KEY,
-              "Prefer": "return=minimal"
-            },
+  document.getElementById("status").textContent =
+    "Usuario de prueba: " + usuario +
+    " · Contraseña introducida: " +
+    longitud + " caracteres · Valor no transmitido.";
 
-            body: JSON.stringify(datos)
-          }
-        );
-
-        if (!respuesta.ok) {
-          const detalle = await respuesta.text();
-
-          console.error(
-            "[SECOPS] Error HTTP:",
-            respuesta.status,
-            detalle
-          );
-
-          return false;
-        }
-
-        console.info(
-          "[SECOPS] Evento registrado:",
-          tipoEvento
-        );
-
-        return true;
-
-      } catch (error) {
-
-        console.error(
-          "[SECOPS] Error de conexión:",
-          error
-        );
-
-        return false;
-      }
-    }
-
-    // ==========================================
-    // EVENTO 1: APERTURA DE LA PÁGINA
-    // ==========================================
-
-    enviarEvento("pagina_abierta");
-
-    // ==========================================
-    // EVENTO 2: CLIC EN RECUPERACIÓN
-    // ==========================================
-
-    document
-      .getElementById("recoveryBtn")
-      .addEventListener("click", function() {
-
-        enviarEvento("boton_recuperacion");
-
-      });
-
-    // ==========================================
-    // EVENTO 3: SIMULACIÓN COMPLETADA
-    // ==========================================
-
-    document
-      .getElementById("demoForm")
-      .addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        // No se leen los campos del formulario.
-        // No se envían credenciales a ningún servidor.
-
-        document.getElementById("reveal").style.display =
-          "block";
-
-        document.getElementById("demoForm").style.display =
-          "none";
-
-        document.getElementById("recoveryBtn").style.display =
-          "none";
-
-        document.getElementById("status").textContent =
-          "Actividad educativa completada.";
-
-        enviarEvento("simulacion_completada");
-
-      });
-
-  </script>
-
+  enviarEvento("simulacion_completada");
+});
+</script>
 </body>
 </html>
