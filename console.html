@@ -5,14 +5,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SECOPS 2.0 | Security Operations</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--g:#00ff72;--dim:#65a87b;--bg:#020704;--panel:#06140b;--line:#155b32;--yellow:#ffd166;--red:#ff6262}
+:root{
+ --g:#00ff72;--dim:#65a87b;--bg:#020704;
+ --panel:#06140b;--line:#155b32;
+ --yellow:#ffd166;--red:#ff6262;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--g);font:13px Consolas,monospace}
 #matrix{position:fixed;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
 header{height:65px;background:#030d07;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 22px;position:relative}
 .brand{font-size:19px;font-weight:bold;letter-spacing:2px;text-shadow:0 0 12px var(--g)}
-.status{font-size:11px;animation:blink 1.5s infinite}
+.status{font-size:11px}
 .app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 65px);position:relative}
 aside{background:#030b06;border-right:1px solid var(--line);padding:20px 12px}
 .asidetitle{font-size:10px;color:var(--dim);margin:8px}
@@ -28,12 +35,14 @@ h1{font-size:23px;margin:0 0 8px;text-shadow:0 0 10px #00ff7266}
 .number{font-size:30px;margin:10px 0;text-shadow:0 0 12px #00ff7277}
 button,select{font:inherit;font-size:11px;padding:10px 12px;background:#082313;color:var(--g);border:1px solid #168344;cursor:pointer;margin:3px}
 button:hover{background:var(--g);color:#001b0b}
-input[type=range]{accent-color:var(--g)}
+input{font:inherit}
+input[type=email],input[type=password]{width:100%;padding:13px;background:#010703;color:var(--g);border:1px solid #168344;margin:8px 0}
+input[type=checkbox],input[type=range]{accent-color:var(--g)}
 table{width:100%;border-collapse:collapse;font-size:11px}
 th,td{text-align:left;padding:11px 7px;border-bottom:1px solid #123b22}
 th{color:var(--dim);font-weight:normal}
 .terminal{height:270px;overflow:auto;background:#010401;border:1px solid #103d22;padding:12px;line-height:1.8;color:#77f99d;font-size:11px}
-.log{border-bottom:1px solid #0b2816;padding:3px}
+.log{border-bottom:1px solid #0b2816;padding:5px}
 .warn{color:var(--yellow)}.danger{color:var(--red)}
 .bar{height:8px;background:#102719;border:1px solid #1c5731;margin:7px 0 17px}
 .bar i{display:block;height:100%;background:var(--g);box-shadow:0 0 9px var(--g);width:0%;transition:.4s}
@@ -42,18 +51,69 @@ th{color:var(--dim);font-weight:normal}
 .chart{height:180px;width:100%;display:block}
 .footer{text-align:center;color:#3c7951;font-size:9px;padding:15px}
 .toggle{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #17432a;padding:14px 0}
+#loginScreen{position:fixed;inset:0;background:#010503f2;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginbox{width:100%;max-width:390px;background:#06140b;border:1px solid #168344;padding:28px;box-shadow:0 0 35px #00ff7233}
+.loginbox h2{letter-spacing:3px;text-align:center}
+.loginbox p{color:var(--dim);font-size:11px;line-height:1.7}
+#loginError{color:var(--red);min-height:18px;font-size:11px}
+#panelApp{display:none}
+#connectionState{color:var(--yellow)}
 @keyframes blink{50%{opacity:.3}}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.app{grid-template-columns:1fr}aside{display:flex;overflow-x:auto;padding:7px}.asidetitle{display:none}.nav{white-space:nowrap}.nav{padding:10px}}
-@media(max-width:500px){main{padding:12px}.grid{grid-template-columns:1fr 1fr}.number{font-size:23px}}
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .app{grid-template-columns:1fr}
+ aside{display:flex;overflow-x:auto;padding:7px}
+ .asidetitle{display:none}
+ .nav{white-space:nowrap;padding:10px}
+}
+@media(max-width:500px){
+ main{padding:12px}
+ .grid{grid-template-columns:1fr 1fr}
+ .number{font-size:23px}
+ header{padding:0 10px}
+ .brand{font-size:15px}
+}
 </style>
 </head>
+
 <body>
+
 <canvas id="matrix"></canvas>
+
+<!-- ACCESO PRIVADO -->
+<div id="loginScreen">
+ <div class="loginbox">
+  <h2>[ SECOPS 2.0 ]</h2>
+  <p style="text-align:center">SECURITY OPERATIONS CENTER<br>ACCESO RESTRINGIDO</p>
+
+  <form id="loginForm">
+   <label>Correo del administrador</label>
+   <input type="email" id="email" autocomplete="username" required>
+
+   <label>Contraseña</label>
+   <input type="password" id="password" autocomplete="current-password" required>
+
+   <button type="submit" style="width:100%">INICIAR SESIÓN</button>
+  </form>
+
+  <div id="loginError"></div>
+  <p>Acceso exclusivo para el administrador del laboratorio educativo.</p>
+ </div>
+</div>
+
+<div id="panelApp">
+
 <header>
  <div class="brand">[ SECOPS 2.0 ]</div>
- <div class="status">● SISTEMA ACTIVO &nbsp; <span id="clock"></span></div>
+ <div class="status">
+  ● <span id="connectionState">CONECTANDO...</span>
+  &nbsp; <span id="clock"></span>
+  <button id="logoutBtn">SALIR</button>
+ </div>
 </header>
+
 <div class="app">
+
 <aside>
  <div class="asidetitle">CENTRO DE CONTROL</div>
  <div class="nav active" data-page="overview">▣ RESUMEN GENERAL</div>
@@ -64,198 +124,644 @@ th{color:var(--dim);font-weight:normal}
 </aside>
 
 <main>
-<!-- RESUMEN -->
+
 <section class="page active" id="overview">
-<h1>OPERACIONES DE SEGURIDAD</h1>
-<div class="subtitle">PANEL PRINCIPAL // LABORATORIO EDUCATIVO DE INGENIERÍA SOCIAL</div>
-<div class="panel warn">⚠ ENTORNO DE SIMULACIÓN. TODOS LOS REGISTROS SON SINTÉTICOS. NO SE CAPTURAN CREDENCIALES.</div>
-<div class="grid">
- <div class="panel"><div class="statlabel">EVENTOS</div><div class="number" id="total">000</div><div class="small">Eventos generados</div></div>
- <div class="panel"><div class="statlabel">PARTICIPANTES DEMO</div><div class="number" id="people">000</div><div class="small">Identificadores ficticios</div></div>
- <div class="panel"><div class="statlabel">ALERTAS</div><div class="number" id="alerts">000</div><div class="small">Alertas educativas</div></div>
- <div class="panel"><div class="statlabel">ACTIVIDAD</div><div class="number" id="level">BAJO</div><div class="small">Indicador escénico</div></div>
-</div>
-<div class="panel">
- <h3>CONSOLA DE EVENTOS <span style="float:right;color:var(--dim)">LIVE FEED</span></h3>
- <div class="terminal" id="terminal">
- <div class="log">[SISTEMA] SECOPS 2.0 iniciado.</div>
- <div class="log">[INFO] Módulos cargados correctamente.</div>
- <div class="log warn">[AVISO] Modo de demostración activado.</div>
+ <h1>OPERACIONES DE SEGURIDAD</h1>
+ <div class="subtitle">PANEL PRINCIPAL // LABORATORIO EDUCATIVO DE INGENIERÍA SOCIAL</div>
+
+ <div class="panel warn">
+  ⚠ DATOS DE LA SIMULACIÓN EDUCATIVA. NO SE RECOPILAN CREDENCIALES.
  </div>
- <button onclick="generate()">+ GENERAR EVENTO</button>
- <button onclick="switchPage('events')">VER HISTORIAL</button>
-</div>
+
+ <div class="grid">
+  <div class="panel">
+   <div class="statlabel">EVENTOS RECIBIDOS</div>
+   <div class="number" id="total">000</div>
+   <div class="small">Registros cargados</div>
+  </div>
+  <div class="panel">
+   <div class="statlabel">PARTICIPANTES</div>
+   <div class="number" id="people">000</div>
+   <div class="small">Códigos anónimos</div>
+  </div>
+  <div class="panel">
+   <div class="statlabel">ALERTAS EDUCATIVAS</div>
+   <div class="number" id="alerts">000</div>
+   <div class="small">Interacciones registradas</div>
+  </div>
+  <div class="panel">
+   <div class="statlabel">ACTIVIDAD</div>
+   <div class="number" id="level">BAJO</div>
+   <div class="small">Indicador de actividad</div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>CONSOLA DE EVENTOS <span style="float:right;color:var(--dim)">LIVE FEED</span></h3>
+  <div class="terminal" id="terminal">
+   <div class="log">[SISTEMA] SECOPS 2.0 iniciado.</div>
+   <div class="log">[INFO] Esperando conexión con Supabase.</div>
+  </div>
+  <button onclick="loadEvents()">ACTUALIZAR</button>
+  <button onclick="switchPage('events')">VER HISTORIAL</button>
+ </div>
 </section>
 
-<!-- EVENTOS -->
 <section class="page" id="events">
-<h1>REGISTRO DE EVENTOS</h1>
-<div class="subtitle">HISTORIAL CRONOLÓGICO DE ACTIVIDAD SIMULADA</div>
-<div class="panel">
- <button onclick="generate()">GENERAR EVENTO DE PRUEBA</button>
- <button onclick="exportCSV()">EXPORTAR CSV</button>
- <button onclick="clearRecords()">LIMPIAR HISTORIAL</button>
- <br><br>
- <table><thead><tr><th>HORA</th><th>ID</th><th>EVENTO</th><th>RESULTADO</th></tr></thead>
- <tbody id="records"><tr><td colspan="4">Esperando eventos...</td></tr></tbody></table>
-</div>
+ <h1>REGISTRO DE EVENTOS</h1>
+ <div class="subtitle">HISTORIAL REAL DE LA ACTIVIDAD EDUCATIVA</div>
+ <div class="panel">
+  <button onclick="loadEvents()">ACTUALIZAR REGISTROS</button>
+  <button onclick="exportCSV()">EXPORTAR CSV</button>
+  <br><br>
+  <table>
+   <thead>
+    <tr><th>HORA</th><th>PARTICIPANTE</th><th>EVENTO</th><th>RESULTADO</th></tr>
+   </thead>
+   <tbody id="records">
+    <tr><td colspan="4">Esperando eventos...</td></tr>
+   </tbody>
+  </table>
+  <p class="small" id="recordInfo">Se mostrarán hasta 500 registros recientes.</p>
+ </div>
 </section>
 
-<!-- FLUJO -->
 <section class="page" id="flow">
-<h1>FLUJO DE ACTIVIDAD</h1>
-<div class="subtitle">SECUENCIA VISUAL DE LOS EVENTOS DE LA SIMULACIÓN</div>
-<div class="panel">
- <h3>CRONOLOGÍA</h3>
- <div id="timeline" class="terminal" style="height:350px">[SISTEMA] Esperando actividad...</div>
-</div>
-<div class="panel">
- <h3>GENERADOR DE ACTIVIDAD</h3>
- <p class="small">Genera eventos ficticios para mostrar cómo se vería el flujo durante una exposición.</p>
- <button onclick="generate()">GENERAR EVENTO</button>
- <button onclick="generateBurst()">SECUENCIA DE EVENTOS</button>
-</div>
+ <h1>FLUJO DE ACTIVIDAD</h1>
+ <div class="subtitle">SECUENCIA DE EVENTOS RECIBIDOS DESDE LA SIMULACIÓN</div>
+ <div class="panel">
+  <h3>CRONOLOGÍA</h3>
+  <div id="timeline" class="terminal" style="height:350px">
+   [SISTEMA] Esperando actividad...
+  </div>
+ </div>
 </section>
 
-<!-- RIESGO -->
 <section class="page" id="risk">
-<h1>ANÁLISIS DE RIESGO</h1>
-<div class="subtitle">INDICADORES EDUCATIVOS Y DISTRIBUCIÓN DE EVENTOS</div>
-<div class="panel">
- <h3>EVENTOS POR CATEGORÍA</h3>
- <canvas id="chart" class="chart"></canvas>
- <div id="chartLegend" class="small"></div>
-</div>
-<div class="panel">
- <h3>INDICADORES</h3>
- <div class="labelrow"><span>INTERACCIONES DE PRUEBA</span><span id="p1">0%</span></div><div class="bar"><i id="b1"></i></div>
- <div class="labelrow"><span>ALERTAS EDUCATIVAS</span><span id="p2">0%</span></div><div class="bar"><i id="b2"></i></div>
- <div class="labelrow"><span>EVENTOS ANALIZADOS</span><span id="p3">0%</span></div><div class="bar"><i id="b3"></i></div>
- <p class="small">Los porcentajes son indicadores ilustrativos de la actividad generada en esta consola.</p>
-</div>
+ <h1>ANÁLISIS DE ACTIVIDAD</h1>
+ <div class="subtitle">DISTRIBUCIÓN DE EVENTOS EDUCATIVOS</div>
+ <div class="panel">
+  <h3>EVENTOS POR CATEGORÍA</h3>
+  <canvas id="chart" class="chart"></canvas>
+  <div id="chartLegend" class="small"></div>
+ </div>
+ <div class="panel">
+  <h3>INDICADORES</h3>
+  <div class="labelrow"><span>PÁGINAS ABIERTAS</span><span id="p1">0%</span></div>
+  <div class="bar"><i id="b1"></i></div>
+  <div class="labelrow"><span>CLICS EN RECUPERACIÓN</span><span id="p2">0%</span></div>
+  <div class="bar"><i id="b2"></i></div>
+  <div class="labelrow"><span>SIMULACIONES COMPLETADAS</span><span id="p3">0%</span></div>
+  <div class="bar"><i id="b3"></i></div>
+  <p class="small">Indicadores calculados a partir de los registros recibidos.</p>
+ </div>
 </section>
 
-<!-- CONFIG -->
 <section class="page" id="settings">
-<h1>CONFIGURACIÓN</h1>
-<div class="subtitle">PREFERENCIAS DE LA CONSOLA</div>
-<div class="panel">
- <div class="toggle"><span>Animación Matrix</span><input type="checkbox" id="matrixToggle" checked></div>
- <div class="toggle"><span>Efectos de sonido</span><input type="checkbox" id="soundToggle"></div>
- <div class="toggle"><span>Generación automática de eventos</span><input type="checkbox" id="autoToggle"></div>
- <div class="toggle"><span>Velocidad de animación</span><input type="range" id="speed" min="30" max="150" value="70"></div>
- <br>
- <button onclick="applySettings()">APLICAR CONFIGURACIÓN</button>
- <button onclick="resetAll()">REINICIAR TODO</button>
- <p class="small" id="settingMessage">Configuración inicial cargada.</p>
-</div>
-<div class="panel">
- <h3>INFORMACIÓN DEL SISTEMA</h3>
- <div class="small">SECOPS 2.0<br>BUILD: EDUCATIONAL<br>MODE: LOCAL DEMONSTRATION<br>DATA COLLECTION: DISABLED<br>CREDENTIAL STORAGE: DISABLED</div>
-</div>
+ <h1>CONFIGURACIÓN</h1>
+ <div class="subtitle">PREFERENCIAS DE LA CONSOLA</div>
+ <div class="panel">
+  <div class="toggle"><span>Animación Matrix</span><input type="checkbox" id="matrixToggle" checked></div>
+  <div class="toggle"><span>Efectos de sonido</span><input type="checkbox" id="soundToggle"></div>
+  <div class="toggle"><span>Velocidad de animación</span><input type="range" id="speed" min="30" max="150" value="70"></div>
+  <br>
+  <button onclick="applySettings()">APLICAR CONFIGURACIÓN</button>
+  <p class="small" id="settingMessage">Configuración inicial cargada.</p>
+ </div>
+ <div class="panel">
+  <h3>INFORMACIÓN DEL SISTEMA</h3>
+  <div class="small">
+   SECOPS 2.0<br>
+   BUILD: EDUCATIONAL<br>
+   MODE: SUPABASE CONNECTED<br>
+   DATA: ANONYMOUS EVENTS ONLY<br>
+   CREDENTIAL STORAGE: DISABLED
+  </div>
+ </div>
 </section>
-<div class="footer">SECOPS 2.0 // EDUCATIONAL CYBERSECURITY LAB // NO REAL DATA COLLECTION</div>
+
+<div class="footer">
+ SECOPS 2.0 // EDUCATIONAL CYBERSECURITY LAB
+</div>
+
 </main>
+</div>
 </div>
 
 <script>
-// Navegación entre todas las secciones
-function switchPage(name){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(name).classList.add('active');
- document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===name));
- if(name==='risk')drawChart();
-}
-document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>switchPage(n.dataset.page)));
+// ==========================================
+// CONFIGURACIÓN SUPABASE
+// ==========================================
 
-// Reloj
-function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('es-PE',{hour12:false})}
-setInterval(updateClock,1000);updateClock();
+const SUPABASE_URL =
+ "https://opukxelqrezqmmkusgyz.supabase.co";
 
-// Lluvia binaria
-const canvas=document.getElementById('matrix'),ctx=canvas.getContext('2d');
-let drops=[],columns=0,matrixEnabled=true,matrixTimer;
-function resize(){canvas.width=innerWidth;canvas.height=innerHeight;columns=Math.ceil(canvas.width/16);drops=Array(columns).fill(0).map(()=>Math.random()*-30)}
-window.addEventListener('resize',resize);resize();
-function rain(){if(!matrixEnabled)return;ctx.fillStyle='rgba(2,7,4,.13)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#00ff72';ctx.font='13px monospace';for(let i=0;i<drops.length;i++){ctx.fillText(Math.random()>.5?'1':'0',i*16,drops[i]*16);if(drops[i]*16>canvas.height&&Math.random()>.975)drops[i]=0;drops[i]++}}
-matrixTimer=setInterval(rain,70);
+const SUPABASE_KEY =
+ "sb_publishable_oBvEbH1ndAU86lj0Ig5DGw_D3L4fDLw";
 
-// Estado de demostración
-let count=0,alerts=0,participants=new Set(),history=[];
-const kinds=[
- ['Enlace de prueba abierto','INTERACCIÓN','warn'],
- ['Dominio ficticio analizado','ANÁLISIS',''],
- ['Formulario de prueba activado','FORMULARIO BLOQUEADO','warn'],
- ['Señal sospechosa identificada','ALERTA EDUCATIVA','danger'],
- ['Explicación educativa consultada','APRENDIZAJE','']
-];
-const messages=[
- 'Evento sintético registrado.',
- 'Señal de ingeniería social identificada.',
- 'Formulario de práctica: contenido descartado.',
- 'Participante de prueba completó una interacción.',
- 'Módulo de aprendizaje consultado.'
-];
-function now(){return new Date().toLocaleTimeString('es-PE',{hour12:false})}
-function log(message,kind=''){
- const el=document.createElement('div');el.className='log '+kind;
- el.textContent='['+now()+'] '+message;
- document.getElementById('terminal').appendChild(el);
- document.getElementById('timeline').prepend(el.cloneNode(true));
- document.getElementById('terminal').scrollTop=999999;
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+// ==========================================
+// ESTADO DEL PANEL
+// ==========================================
+
+let history = [];
+let realtimeChannel = null;
+let matrixEnabled = true;
+let matrixTimer = null;
+let count = 0;
+let alerts = 0;
+
+const eventNames = {
+ pagina_abierta: "Página de simulación abierta",
+ boton_recuperacion: "Clic en recuperación",
+ simulacion_completada: "Simulación completada"
+};
+
+const eventResults = {
+ pagina_abierta: "VISITA",
+ boton_recuperacion: "INTERACCIÓN",
+ simulacion_completada: "COMPLETADO"
+};
+
+function now(){
+ return new Date().toLocaleTimeString("es-PE",{hour12:false});
 }
-function generate(){
- count++;
- const id='TEST-'+String(100+Math.floor(Math.random()*900));
- participants.add(id);
- const kind=kinds[Math.floor(Math.random()*kinds.length)];
- if(kind[2])alerts++;
- const item={time:now(),id,event:kind[0],result:kind[1]};
- history.unshift(item);history=history.slice(0,100);
- log(messages[Math.floor(Math.random()*messages.length)],kind[2]);
- update();
- if(document.getElementById('soundToggle').checked)beep();
+
+function safeText(value){
+ return String(value ?? "");
 }
-function update(){
- document.getElementById('total').textContent=String(count).padStart(3,'0');
- document.getElementById('people').textContent=String(participants.size).padStart(3,'0');
- document.getElementById('alerts').textContent=String(alerts).padStart(3,'0');
- document.getElementById('level').textContent=count>12?'ALTO':count>5?'MEDIO':'BAJO';
- document.getElementById('records').innerHTML=history.length?history.map(x=>`<tr><td>${x.time}</td><td>${x.id}</td><td>${x.event}</td><td>${x.result}</td></tr>`).join(''):'<tr><td colspan="4">Sin eventos.</td></tr>';
- const values=[Math.min(100,count*8),Math.min(100,alerts*15),Math.min(100,count*10)];
- ['1','2','3'].forEach((n,i)=>{document.getElementById('p'+n).textContent=values[i]+'%';document.getElementById('b'+n).style.width=values[i]+'%'});
+
+// ==========================================
+// AUTENTICACIÓN
+// ==========================================
+
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+
+loginForm.addEventListener("submit", async function(e){
+ e.preventDefault();
+ loginError.textContent = "Verificando acceso...";
+
+ const email = document.getElementById("email").value;
+ const password = document.getElementById("password").value;
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  loginError.textContent = "ACCESO DENEGADO: verifica tus datos.";
+  return;
+ }
+
+ document.getElementById("password").value = "";
+ await startPanel();
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ if(realtimeChannel){
+  await db.removeChannel(realtimeChannel);
+  realtimeChannel = null;
+ }
+ await db.auth.signOut();
+ document.getElementById("panelApp").style.display = "none";
+ document.getElementById("loginScreen").style.display = "flex";
+ loginError.textContent = "Sesión cerrada.";
+});
+
+// ==========================================
+// INICIAR PANEL
+// ==========================================
+
+async function startPanel(){
+ document.getElementById("loginScreen").style.display = "none";
+ document.getElementById("panelApp").style.display = "block";
+
+ await loadEvents();
+ connectRealtime();
+
+ log("Administrador autenticado.", "");
+ log("Conexión con Supabase iniciada.", "");
+}
+
+// Recuperar sesión si ya estaba iniciada.
+(async()=>{
+ const {data} = await db.auth.getSession();
+
+ if(data.session){
+  await startPanel();
+ }
+})();
+
+// ==========================================
+// CARGAR EVENTOS DE LA BASE DE DATOS
+// ==========================================
+
+async function loadEvents(){
+ const {data,error} = await db
+  .from("eventos_aula")
+  .select("id, participante, evento, creado_en")
+  .order("creado_en",{ascending:false})
+  .limit(500);
+
+ if(error){
+  log("Error al consultar registros: "+error.message,"danger");
+  document.getElementById("connectionState").textContent = "ERROR";
+  return;
+ }
+
+ history = data || [];
+ updatePanel();
+
+ document.getElementById("connectionState").textContent = "CONECTADO";
+ log("Registros sincronizados: "+history.length,"");
+}
+
+// ==========================================
+// RECEPCIÓN EN TIEMPO REAL
+// ==========================================
+
+function connectRealtime(){
+
+ if(realtimeChannel){
+  db.removeChannel(realtimeChannel);
+ }
+
+ realtimeChannel = db
+  .channel("secops-eventos-aula")
+  .on(
+   "postgres_changes",
+   {
+    event:"INSERT",
+    schema:"public",
+    table:"eventos_aula"
+   },
+   (payload)=>{
+    const newEvent = payload.new;
+
+    // Evitar duplicados.
+    if(history.some(x=>x.id===newEvent.id)) return;
+
+    history.unshift(newEvent);
+    history = history.slice(0,500);
+
+    updatePanel();
+
+    log(
+     "NUEVO EVENTO // "+
+     safeText(eventNames[newEvent.evento] || newEvent.evento),
+     "warn"
+    );
+
+    if(document.getElementById("soundToggle").checked){
+     beep();
+    }
+   }
+  )
+  .subscribe((status)=>{
+   if(status==="SUBSCRIBED"){
+    document.getElementById("connectionState").textContent = "EN VIVO";
+    log("Canal Realtime conectado.","");
+   }else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT"){
+    document.getElementById("connectionState").textContent = "REINTENTANDO";
+   }
+  });
+}
+
+// ==========================================
+// ACTUALIZAR INTERFAZ
+// ==========================================
+
+function updatePanel(){
+
+ count = history.length;
+
+ const uniquePeople = new Set(
+  history.map(x=>x.participante)
+ );
+
+ const opened = history.filter(x=>x.evento==="pagina_abierta").length;
+ const recovery = history.filter(x=>x.evento==="boton_recuperacion").length;
+ const completed = history.filter(x=>x.evento==="simulacion_completada").length;
+
+ alerts = recovery + completed;
+
+ document.getElementById("total").textContent =
+  String(count).padStart(3,"0");
+
+ document.getElementById("people").textContent =
+  String(uniquePeople.size).padStart(3,"0");
+
+ document.getElementById("alerts").textContent =
+  String(alerts).padStart(3,"0");
+
+ document.getElementById("level").textContent =
+  count>30?"ALTO":count>10?"MEDIO":"BAJO";
+
+ renderRecords();
+ renderTimeline();
+
+ const values = [
+  count ? Math.round(opened/count*100) : 0,
+  count ? Math.round(recovery/count*100) : 0,
+  count ? Math.round(completed/count*100) : 0
+ ];
+
+ ["1","2","3"].forEach((n,i)=>{
+  document.getElementById("p"+n).textContent=values[i]+"%";
+  document.getElementById("b"+n).style.width=values[i]+"%";
+ });
+
  drawChart();
 }
-function generateBurst(){for(let i=0;i<5;i++)setTimeout(generate,i*350)}
-function clearRecords(){history=[];count=0;alerts=0;participants.clear();document.getElementById('terminal').innerHTML='[SISTEMA] Historial reiniciado.';document.getElementById('timeline').textContent='[SISTEMA] Esperando actividad...';update()}
-function resetAll(){clearRecords();document.getElementById('settingMessage').textContent='Consola reiniciada.'}
+
+// ==========================================
+// HISTORIAL
+// ==========================================
+
+function renderRecords(){
+
+ const tbody = document.getElementById("records");
+ tbody.replaceChildren();
+
+ if(!history.length){
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+  td.colSpan=4;
+  td.textContent="Sin eventos registrados.";
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  return;
+ }
+
+ history.forEach(item=>{
+  const tr=document.createElement("tr");
+
+  const values=[
+   new Date(item.creado_en).toLocaleTimeString("es-PE",{hour12:false}),
+   item.participante,
+   eventNames[item.evento] || item.evento,
+   eventResults[item.evento] || "REGISTRO"
+  ];
+
+  values.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=safeText(value);
+   tr.appendChild(td);
+  });
+
+  tbody.appendChild(tr);
+ });
+
+ document.getElementById("recordInfo").textContent =
+  "Mostrando "+history.length+" registros recientes.";
+}
+
+// ==========================================
+// CRONOLOGÍA
+// ==========================================
+
+function renderTimeline(){
+
+ const timeline=document.getElementById("timeline");
+ timeline.replaceChildren();
+
+ if(!history.length){
+  timeline.textContent="[SISTEMA] Esperando actividad...";
+  return;
+ }
+
+ history.slice(0,100).forEach(item=>{
+  const line=document.createElement("div");
+  line.className="log";
+
+  const time=new Date(item.creado_en).toLocaleTimeString("es-PE",{hour12:false});
+
+  line.textContent=
+   "["+time+"] "+
+   safeText(item.participante)+
+   " // "+
+   safeText(eventNames[item.evento] || item.evento);
+
+  timeline.appendChild(line);
+ });
+}
+
+// ==========================================
+// CONSOLA
+// ==========================================
+
+function log(message,kind=""){
+ const el=document.createElement("div");
+ el.className="log "+kind;
+ el.textContent="["+now()+"] "+message;
+
+ const terminal=document.getElementById("terminal");
+ terminal.appendChild(el);
+ terminal.scrollTop=terminal.scrollHeight;
+
+ while(terminal.children.length>100){
+  terminal.removeChild(terminal.firstChild);
+}
+
+// ==========================================
+// NAVEGACIÓN
+// ==========================================
+
+function switchPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(name).classList.add("active");
+
+ document.querySelectorAll(".nav").forEach(n=>{
+  n.classList.toggle("active",n.dataset.page===name);
+ });
+
+ if(name==="risk") drawChart();
+}
+
+document.querySelectorAll(".nav").forEach(n=>{
+ n.addEventListener("click",()=>switchPage(n.dataset.page));
+});
+
+// ==========================================
+// EXPORTAR CSV
+// ==========================================
+
 function exportCSV(){
- const rows=[['Hora','ID','Evento','Resultado'],...history.map(x=>[x.time,x.id,x.event,x.result])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='eventos-demo.csv';a.click();URL.revokeObjectURL(a.href);
+
+ const rows=[
+  ["Hora","Participante","Evento","Resultado"],
+  ...history.map(item=>[
+   new Date(item.creado_en).toLocaleString("es-PE"),
+   item.participante,
+   eventNames[item.evento] || item.evento,
+   eventResults[item.evento] || ""
+  ])
+ ];
+
+ const csv=rows
+  .map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(","))
+  .join("\n");
+
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="SECOPS-eventos-aula.csv";
+ a.click();
+
+ URL.revokeObjectURL(url);
 }
+
+// ==========================================
+// GRÁFICO
+// ==========================================
+
 function drawChart(){
- const c=document.getElementById('chart');if(!c)return;
- const w=c.clientWidth||500,h=180,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;
- const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
- const vals=[Math.max(0,count-alerts),alerts,Math.max(0,count-Math.floor(count/2))];
- const labels=['Interacciones','Alertas','Aprendizaje'];
+
+ const c=document.getElementById("chart");
+ if(!c || !c.clientWidth) return;
+
+ const w=c.clientWidth;
+ const h=180;
+ const dpr=window.devicePixelRatio||1;
+
+ c.width=w*dpr;
+ c.height=h*dpr;
+
+ const x=c.getContext("2d");
+ x.setTransform(dpr,0,0,dpr,0,0);
+ x.clearRect(0,0,w,h);
+
+ const vals=[
+  history.filter(e=>e.evento==="pagina_abierta").length,
+  history.filter(e=>e.evento==="boton_recuperacion").length,
+  history.filter(e=>e.evento==="simulacion_completada").length
+ ];
+
+ const labels=["Páginas","Recuperación","Completadas"];
  const max=Math.max(5,...vals);
- vals.forEach((v,i)=>{const bw=Math.min(70,w/5),gap=w/4;const bh=(v/max)*120;const bx=gap*(i+.45);x.fillStyle='#00ff72';x.shadowColor='#00ff72';x.shadowBlur=9;x.fillRect(bx,h-30-bh,bw,bh);x.shadowBlur=0;x.fillStyle='#83c99a';x.font='10px monospace';x.fillText(labels[i],bx-5,h-10);x.fillText(String(v),bx+20,h-35-bh)});
+
+ vals.forEach((v,i)=>{
+  const bw=Math.min(70,w/5);
+  const gap=w/4;
+  const bh=(v/max)*120;
+  const bx=gap*(i+.45);
+
+  x.fillStyle="#00ff72";
+  x.shadowColor="#00ff72";
+  x.shadowBlur=9;
+  x.fillRect(bx,h-30-bh,bw,bh);
+  x.shadowBlur=0;
+
+  x.fillStyle="#83c99a";
+  x.font="10px monospace";
+  x.fillText(labels[i],bx-5,h-10);
+  x.fillText(String(v),bx+20,h-35-bh);
+ });
 }
-function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=660;g.gain.value=.035;o.start();o.stop(a.currentTime+.09);o.onended=()=>a.close()}catch(e){}}
-let autoTimer=null;
+
+// ==========================================
+// SONIDO
+// ==========================================
+
+function beep(){
+ try{
+  const a=new AudioContext();
+  const o=a.createOscillator();
+  const g=a.createGain();
+
+  o.connect(g);
+  g.connect(a.destination);
+  o.frequency.value=660;
+  g.gain.value=.035;
+  o.start();
+  o.stop(a.currentTime+.09);
+  o.onended=()=>a.close();
+ }catch(e){}
+}
+
+// ==========================================
+// LLUVIA MATRIX
+// ==========================================
+
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+
+let drops=[],columns=0;
+
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+ columns=Math.ceil(canvas.width/16);
+ drops=Array(columns).fill(0).map(()=>Math.random()*-30);
+}
+
+window.addEventListener("resize",()=>{
+ resize();
+ drawChart();
+});
+
+resize();
+
+function rain(){
+ if(!matrixEnabled) return;
+
+ ctx.fillStyle="rgba(2,7,4,.13)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#00ff72";
+ ctx.font="13px monospace";
+
+ for(let i=0;i<drops.length;i++){
+  ctx.fillText(Math.random()>.5?"1":"0",i*16,drops[i]*16);
+
+  if(drops[i]*16>canvas.height && Math.random()>.975){
+   drops[i]=0;
+  }
+
+  drops[i]++;
+ }
+}
+
+matrixTimer=setInterval(rain,70);
+
+// ==========================================
+// CONFIGURACIÓN
+// ==========================================
+
 function applySettings(){
- matrixEnabled=document.getElementById('matrixToggle').checked;
+
+ matrixEnabled=document.getElementById("matrixToggle").checked;
+
  clearInterval(matrixTimer);
- matrixTimer=setInterval(rain,Number(document.getElementById('speed').value));
- clearInterval(autoTimer);
- if(document.getElementById('autoToggle').checked)autoTimer=setInterval(generate,3000);
- document.getElementById('settingMessage').textContent='Configuración aplicada correctamente.';
+
+ matrixTimer=setInterval(
+  rain,
+  Number(document.getElementById("speed").value)
+ );
+
+ document.getElementById("settingMessage").textContent =
+  "Configuración aplicada correctamente.";
 }
-document.getElementById('eventBtn')?.addEventListener('click',generate);
-document.getElementById('resetBtn')?.addEventListener('click',clearRecords);
-update();
+
+// ==========================================
+// RELOJ
+// ==========================================
+
+function updateClock(){
+ document.getElementById("clock").textContent =
+  new Date().toLocaleTimeString("es-PE",{hour12:false});
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
 </script>
 </body>
 </html>
