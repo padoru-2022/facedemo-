@@ -1,1 +1,160 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de monitoreo | Laboratorio de phishing</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:#e7f0fa;font-family:Arial,sans-serif}
+header{height:70px;background:#101d30;border-bottom:1px solid #243650;
+display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.logo{font-size:20px;font-weight:bold;color:#55d8ff}
+.status{color:#5ce0a0;font-size:12px}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}
+aside{background:#0d1929;border-right:1px solid #243650;padding:24px 15px}
+aside h3{font-size:12px;color:#7189a5;letter-spacing:1px}
+.nav{padding:13px;margin:7px 0;border-radius:7px;background:#14263d;color:#d6e7f7}
+main{padding:25px;max-width:1500px;width:100%;margin:auto}
+h1{font-size:25px;margin:0 0 8px}
+.sub{color:#8ba2bd;font-size:13px;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:#112139;border:1px solid #263c59;border-radius:10px;padding:20px}
+.card small{color:#91a8c3}
+.number{font-size:32px;font-weight:bold;margin-top:12px;color:#62d9ff}
+.section{margin-top:22px;background:#101e32;border:1px solid #263c59;border-radius:10px;padding:20px}
+.section h2{font-size:17px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #253750}
+th{color:#8ca6c3}
+.tag{color:#61dfa3}
+.terminal{background:#050b13;border-radius:8px;padding:17px;
+font-family:monospace;font-size:13px;line-height:1.9;color:#75e4b2}
+button{background:#087eaa;color:white;border:0;padding:11px 15px;
+border-radius:6px;cursor:pointer;font-weight:bold}
+button:hover{background:#099bc9}
+.muted{color:#8ba2bd;font-size:12px}
+@media(max-width:800px){
+.layout{grid-template-columns:1fr}
+aside{display:none}
+.grid{grid-template-columns:repeat(2,1fr)}
+main{padding:14px}
+.section{overflow-x:auto}
+}
+@media(max-width:450px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">◈ CENTRO DE MONITOREO</div>
+ <div class="status">● ENTORNO DE SIMULACIÓN</div>
+</header>
+
+<div class="layout">
+<aside>
+ <h3>LABORATORIO</h3>
+ <div class="nav">▣ Resumen general</div>
+ <div class="nav">◉ Participantes</div>
+ <div class="nav">⌁ Registro de eventos</div>
+ <div class="nav">▤ Informe final</div>
+ <p class="muted">MODO EDUCATIVO</p>
+</aside>
+
+<main>
+<h1>Panel del instructor</h1>
+<p class="sub">Simulación de ingeniería social · Monitor de actividad</p>
+
+<div class="grid">
+ <div class="card"><small>Participantes de ejemplo</small><div class="number" id="participants">8</div></div>
+ <div class="card"><small>Visitas simuladas</small><div class="number" id="visits">12</div></div>
+ <div class="card"><small>Interacciones</small><div class="number" id="clicks">7</div></div>
+ <div class="card"><small>Pruebas completadas</small><div class="number" id="completed">4</div></div>
+</div>
+
+<section class="section">
+ <h2>Actividad de participantes</h2>
+ <table>
+ <thead><tr><th>ID</th><th>Evento</th><th>Hora</th><th>Estado</th></tr></thead>
+ <tbody id="events">
+ <tr><td>DEMO-001</td><td>Página de práctica abierta</td><td>08:42:01</td><td class="tag">Registrado</td></tr>
+ <tr><td>DEMO-002</td><td>Interacción de demostración</td><td>08:42:05</td><td class="tag">Registrado</td></tr>
+ <tr><td>DEMO-003</td><td>Explicación educativa mostrada</td><td>08:42:12</td><td class="tag">Completado</td></tr>
+ </tbody>
+ </table>
+</section>
+
+<section class="section">
+ <h2>Terminal de eventos</h2>
+ <div class="terminal" id="terminal">
+ <div>[SISTEMA] Laboratorio iniciado.</div>
+ <div>[INFO] Datos sintéticos cargados.</div>
+ <div>[INFO] No se recopilan contraseñas ni sesiones.</div>
+ <div>[ESTADO] Esperando actividad de demostración...</div>
+ </div>
+ <br>
+ <button onclick="simulate()">Generar evento de prueba</button>
+ <button onclick="resetDemo()">Reiniciar demostración</button>
+ <p class="muted">Los botones generan eventos ficticios en este navegador. No representan participantes conectados.</p>
+</section>
+
+<section class="section">
+ <h2>Seguridad y privacidad</h2>
+ <p class="muted">
+ Este panel utiliza datos sintéticos. No recibe contraseñas, cookies,
+ tokens, direcciones IP ni información personal. No es una consola de malware.
+ </p>
+</section>
+</main>
+</div>
+
+<script>
+let count=3;
+const examples=[
+ ["Página de práctica abierta","Visita"],
+ ["Botón de demostración pulsado","Interacción"],
+ ["Explicación de phishing consultada","Aprendizaje"],
+ ["Cuestionario de seguridad completado","Finalización"]
+];
+
+function clock(){
+ return new Date().toLocaleTimeString("es-PE");
+}
+function simulate(){
+ count++;
+ const item=examples[Math.floor(Math.random()*examples.length)];
+ const id="DEMO-"+String(count).padStart(3,"0");
+
+ const row=document.createElement("tr");
+ [id,item[0],clock(),"Registrado"].forEach((value,index)=>{
+  const cell=document.createElement("td");
+  cell.textContent=value;
+  if(index===3)cell.className="tag";
+  row.appendChild(cell);
+ });
+ document.getElementById("events").prepend(row);
+
+ const line=document.createElement("div");
+ line.textContent="[EVENTO] "+id+" · "+item[0]+" · "+clock();
+ document.getElementById("terminal").appendChild(line);
+
+ document.getElementById("visits").textContent=
+ Number(document.getElementById("visits").textContent)+1;
+ document.getElementById("clicks").textContent=
+ Number(document.getElementById("clicks").textContent)+1;
+
+}
+function resetDemo(){
+ count=3;
+ document.getElementById("events").innerHTML="";
+ document.getElementById("terminal").innerHTML=
+ "<div>[SISTEMA] Demostración reiniciada.</div>";
+ document.getElementById("participants").textContent="0";
+ document.getElementById("visits").textContent="0";
+ document.getElementById("clicks").textContent="0";
+ document.getElementById("completed").textContent="0";
+}
+</script>
+</body>
+</html>
+
