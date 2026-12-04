@@ -1,1 +1,78 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaceDemo | Laboratorio de seguridad</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f8;color:#253044;font-family:Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid #ddd;padding:16px 7%;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:27px;font-weight:bold;color:#2867c7}
+main{max-width:900px;margin:45px auto;padding:20px}
+.card{background:white;border-radius:12px;padding:30px;box-shadow:0 5px 22px #152b4512}
+.notice{background:#fff4df;border-left:4px solid #e6a12b;padding:14px;margin:20px 0}
+button{background:#2867c7;color:white;border:0;padding:13px 20px;border-radius:7px;cursor:pointer;font-weight:bold}
+button:hover{background:#174b9d}
+input{width:100%;padding:13px;margin:8px 0 17px;border:1px solid #ccd4df;border-radius:7px}
+.small{font-size:13px;color:#657187}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#657187;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">FaceDemo</div>
+ <span>Laboratorio educativo</span>
+</header>
+
+<main>
+ <section class="card" id="inicio">
+  <h1>Recuperación de cuenta</h1>
+  <p>Este escenario representa un mensaje de recuperación de cuenta utilizado para estudiar los riesgos de ingeniería social.</p>
+  <div class="notice">
+   <strong>Simulación de seguridad</strong><br>
+   Se ha generado una solicitud ficticia de recuperación. Examina la página antes de continuar.
+  </div>
+  <h3>Identificación de demostración</h3>
+  <label>Código de participante</label>
+  <input id="codigo" maxlength="20" placeholder="Ejemplo: PARTICIPANTE-01">
+  <button onclick="continuar()">Continuar simulación</button>
+  <p class="small">No introduzcas correos, contraseñas ni información personal real.</p>
+ </section>
+
+ <section class="card hidden" id="resultado">
+  <h1>¡Has completado el escenario!</h1>
+  <p>Esta página era una simulación educativa de recuperación de cuenta.</p>
+  <div class="notice">
+   <strong>¿Qué debías comprobar?</strong>
+   <ul>
+    <li>La dirección real del sitio web.</li>
+    <li>El origen del mensaje recibido.</li>
+    <li>La urgencia o presión para actuar.</li>
+    <li>Si el proceso de recuperación era legítimo.</li>
+   </ul>
+  </div>
+  <p id="estado"></p>
+  <button onclick="location.reload()">Repetir actividad</button>
+ </section>
+</main>
+
+<footer>FaceDemo · Entorno ficticio de formación en ciberseguridad</footer>
+
+<script>
+function continuar(){
+ const codigo=document.getElementById("codigo").value.trim();
+ if(!/^[A-Za-z0-9_-]{3,20}$/.test(codigo)){
+  alert("Utiliza un código de participante ficticio de 3 a 20 caracteres.");
+  return;
+ }
+ document.getElementById("inicio").classList.add("hidden");
+ document.getElementById("resultado").classList.remove("hidden");
+ document.getElementById("estado").textContent="Código de actividad: "+codigo;
+}
+</script>
+</body>
+</html>
+
