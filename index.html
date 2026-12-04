@@ -4,112 +4,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acceso | Laboratorio de Seguridad</title>
+<title>SocialConnect | Laboratorio educativo</title>
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f0f2f5;font-family:Arial,sans-serif;color:#1c1e21}
 header{background:#fff;padding:17px 8%;box-shadow:0 1px 3px #0002}
-.brand{font-size:30px;font-weight:800;color:#2468bd;letter-spacing:-1px}
+.brand{font-size:30px;font-weight:800;color:#2468bd}
 main{max-width:1050px;margin:85px auto;padding:20px;display:grid;grid-template-columns:1fr 390px;gap:65px;align-items:center}
 .intro h1{font-size:43px;color:#2867b2;margin:0 0 15px}
 .intro p{font-size:21px;line-height:1.5;color:#4b4f56}
 .login{background:#fff;padding:22px;border-radius:12px;box-shadow:0 4px 18px #0002}
-.login h2{text-align:center;margin:3px 0 20px;font-size:22px}
-input{width:100%;padding:16px;margin:6px 0;border:1px solid #dddfe2;border-radius:7px;font-size:16px}
+.login h2{text-align:center;margin:3px 0 20px}
+input{width:100%;padding:16px;margin:6px 0;border:1px solid #ddd;border-radius:7px;font-size:16px}
 button{width:100%;padding:14px;border:0;border-radius:7px;background:#2875d0;color:white;font-size:18px;font-weight:bold;cursor:pointer;margin-top:12px}
-button:hover{background:#1e5da9}
 .recovery{display:block;background:none;color:#2875d0;font-size:14px;text-align:center;margin:17px auto;border:0;padding:0;cursor:pointer}
 hr{border:0;border-top:1px solid #ddd;margin:18px 0}
 .disclosure{font-size:12px;color:#65676b;text-align:center;line-height:1.5}
 #reveal{display:none;margin-top:20px;padding:17px;background:#e8f5ed;border-radius:8px;color:#175b32}
+#status{font-size:12px;color:#65676b;text-align:center;margin-top:12px}
 footer{text-align:center;color:#777;font-size:12px;padding:20px}
 @media(max-width:750px){
- main{grid-template-columns:1fr;gap:25px;margin:25px auto}
- .intro{text-align:center}
- .intro h1{font-size:34px}
- .intro p{font-size:18px}
- .login{max-width:420px;width:100%;margin:auto}
+main{grid-template-columns:1fr;gap:25px;margin:25px auto}
+.intro{text-align:center}
+.intro h1{font-size:34px}
+.intro p{font-size:18px}
+.login{max-width:420px;width:100%;margin:auto}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <div class="brand">SocialConnect</div>
+<div class="brand">SocialConnect</div>
 </header>
 
 <main>
-
 <section class="intro">
-  <h1>Conecta con las personas que te importan.</h1>
-  <p>Accede a tu espacio de demostración y descubre cómo proteger tu identidad digital.</p>
+<h1>Conecta con las personas que te importan.</h1>
+<p>Accede a tu espacio de demostración y descubre cómo proteger tu identidad digital.</p>
 </section>
 
 <section class="login">
+<h2>Acceso de demostración</h2>
 
-  <h2>Acceso de demostración</h2>
+<form id="demoForm">
+<input type="text" placeholder="Usuario ficticio" autocomplete="off" required>
+<input type="password" placeholder="Contraseña ficticia" autocomplete="new-password" required>
+<button type="submit">Continuar</button>
+</form>
 
-  <form id="demoForm">
-    <input
-      type="text"
-      placeholder="Usuario ficticio"
-      autocomplete="off"
-      required
-    >
+<button type="button" class="recovery" id="recoveryBtn">
+¿Problemas para acceder?
+</button>
 
-    <input
-      type="password"
-      placeholder="Contraseña ficticia"
-      autocomplete="new-password"
-      required
-    >
+<hr>
 
-    <button type="submit">Continuar</button>
-  </form>
+<p class="disclosure">
+Laboratorio educativo de ciberseguridad.<br>
+Los campos no se leen, transmiten ni almacenan.
+Se envían únicamente un código aleatorio de sesión y eventos de interacción a Supabase.
+Utiliza datos inventados.
+</p>
 
-  <button type="button" class="recovery" id="recoveryBtn">
-    ¿Problemas para acceder?
-  </button>
+<div id="status">Preparando conexión...</div>
 
-  <hr>
-
-  <p class="disclosure">
-    Entorno de práctica de ciberseguridad.<br>
-    Utiliza exclusivamente datos inventados.
-    El contenido de los campos no se lee, transmite ni almacena.
-  </p>
-
-  <div id="reveal">
-    <strong>¡Has completado la simulación!</strong>
-    <p>Acabas de experimentar un escenario educativo de phishing.</p>
-    <p>
-      En una página fraudulenta real, tus credenciales podrían quedar
-      expuestas. Comprueba siempre el dominio antes de iniciar sesión.
-    </p>
-  </div>
-
+<div id="reveal">
+<strong>¡Has completado la simulación!</strong>
+<p>Acabas de experimentar un escenario educativo de phishing.</p>
+<p>Comprueba siempre el dominio y la legitimidad de una página antes de introducir información.</p>
+</div>
 </section>
 </main>
 
-<footer>
-  Laboratorio educativo de ingeniería social · Entorno ficticio
-</footer>
+<footer>Laboratorio educativo de ingeniería social · Entorno ficticio</footer>
 
 <script>
 // ==========================================
-// CONEXIÓN CON SUPABASE
+// CONFIGURACIÓN SUPABASE
 // ==========================================
 
-const SUPABASE_URL =
-  "https://opukxelqrezqmmkusgyz.supabase.co";
+const SUPABASE_URL = "https://opukxelqrezqmmkusgyz.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_oBvEbH1ndAU86lj0Ig5DGw_D3L4fDLw";
+const SUPABASE_KEY = "sb_publishable_oBvEbH1ndAU86lj0Ig5DGw_D3L4fDLw";
 
-// Código anónimo para identificar esta sesión.
-// No contiene nombre, correo ni datos personales.
+// Identificador aleatorio de sesión
 let participante = sessionStorage.getItem("secops_participante");
 
 if (!participante) {
@@ -117,18 +96,19 @@ if (!participante) {
   sessionStorage.setItem("secops_participante", participante);
 }
 
-// Enviar exclusivamente eventos permitidos.
-// Nunca se leen los campos del formulario.
-async function enviarEvento(tipoEvento) {
-  const eventosPermitidos = [
-    "pagina_abierta",
-    "boton_recuperacion",
-    "simulacion_completada"
-  ];
+// ==========================================
+// ENVÍO DE EVENTOS EDUCATIVOS
+// ==========================================
 
-  if (!eventosPermitidos.includes(tipoEvento)) {
-    return;
-  }
+const eventosPermitidos = [
+  "pagina_abierta",
+  "boton_recuperacion",
+  "simulacion_completada"
+];
+
+async function enviarEvento(tipoEvento) {
+
+  if (!eventosPermitidos.includes(tipoEvento)) return;
 
   try {
     const respuesta = await fetch(
@@ -150,57 +130,53 @@ async function enviarEvento(tipoEvento) {
     );
 
     if (!respuesta.ok) {
-      console.error(
-        "[SECOPS] No se pudo registrar el evento:",
-        respuesta.status
-      );
-    } else {
-      console.info("[SECOPS] Evento registrado:", tipoEvento);
+      throw new Error("HTTP " + respuesta.status);
     }
 
+    console.info("[SECOPS] Evento registrado:", tipoEvento);
+
   } catch (error) {
-    console.error("[SECOPS] Error de conexión:", error);
+    console.error("[SECOPS] Error:", error);
+    document.getElementById("status").textContent =
+      "No se pudo registrar el evento.";
   }
 }
 
 // ==========================================
-// EVENTO 1: APERTURA DE LA PÁGINA
+// EVENTO: APERTURA
 // ==========================================
+
+document.getElementById("status").textContent =
+  "Laboratorio educativo conectado.";
 
 enviarEvento("pagina_abierta");
 
 // ==========================================
-// EVENTO 2: CLIC EN RECUPERACIÓN
+// EVENTO: RECUPERACIÓN
 // ==========================================
 
-document
-  .getElementById("recoveryBtn")
-  .addEventListener("click", function() {
-    enviarEvento("boton_recuperacion");
-  });
+document.getElementById("recoveryBtn")
+.addEventListener("click", function() {
+  enviarEvento("boton_recuperacion");
+});
 
 // ==========================================
-// EVENTO 3: SIMULACIÓN COMPLETADA
+// EVENTO: SIMULACIÓN COMPLETADA
 // ==========================================
 
-document
-  .getElementById("demoForm")
-  .addEventListener("submit", function(event) {
+document.getElementById("demoForm")
+.addEventListener("submit", function(event) {
 
-    event.preventDefault();
+  event.preventDefault();
 
-    // No leer los valores de los campos.
-    // No guardar contraseñas ni nombres de usuario.
+  // No se leen ni transmiten los campos.
 
-    document.getElementById("reveal").style.display = "block";
-    document.getElementById("demoForm").style.display = "none";
+  document.getElementById("reveal").style.display = "block";
+  document.getElementById("demoForm").style.display = "none";
 
-    enviarEvento("simulacion_completada");
-
-    console.info("[SIMULACIÓN] Actividad completada.");
-  });
+  enviarEvento("simulacion_completada");
+});
 
 </script>
-
 </body>
 </html>
